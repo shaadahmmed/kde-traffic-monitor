@@ -1,0 +1,51 @@
+name: Checks and release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: QML tests
+    runs-on: ubuntu-latest
+    container: archlinux:base
+    steps:
+      - name: Install Qt and Plasma test dependencies
+        run: pacman -Syu --noconfirm --needed git libplasma libksysguard qt6-declarative ttf-dejavu
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run QML tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
+        run: /usr/lib/qt6/bin/qmltestrunner -input tests -o -,txt
+
+  release:
+    name: Publish the plasmoid
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          package=$(python3 scripts/package-plasmoid.py)
+          expected="traffic-monitor-${GITHUB_REF_NAME#v}.plasmoid"
+          if [[ "${package##*/}" != "$expected" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME must match KPlugin.Version in package/metadata.json."
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" "$package" --verify-tag --generate-notes

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Traffic Monitor</title>
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="#18243c"/>
+  <g fill="none" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M174 150v212m-55-55 55 55 55-55" stroke="#65e5d2"/>
+    <path d="M338 362V150m-55 55 55-55 55 55" stroke="#a8baff"/>
+  </g>
+</svg>

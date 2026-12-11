@@ -9,6 +9,7 @@
 *.qmlproject.user*
 
 # Packaged widgets and crash dumps
+/dist/
 *.plasmoid
 /core
 /core.[0-9]*
