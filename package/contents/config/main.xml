@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+    <kcfgfile name=""/>
+    <group name="Appearance">
+        <entry name="useCustomFont" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="customFont" type="Font"/>
+        <entry name="fontSize" type="Int">
+            <default>0</default>
+            <min>0</min>
+            <max>72</max>
+        </entry>
+        <entry name="characterSet" type="Int">
+            <default>0</default>
+            <min>0</min>
+            <!-- Presets use indices 0–14. Custom uses index 15. -->
+            <max>15</max>
+        </entry>
+        <entry name="downloadCharacter" type="String">
+            <default>↓</default>
+        </entry>
+        <entry name="uploadCharacter" type="String">
+            <default>↑</default>
+        </entry>
+        <entry name="showDownloadIcon" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="showUploadIcon" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="iconSpacing" type="Int">
+            <default>4</default>
+            <min>0</min>
+            <max>64</max>
+        </entry>
+        <entry name="readingSpacing" type="Int">
+            <default>8</default>
+            <min>0</min>
+            <max>64</max>
+        </entry>
+        <entry name="rateTextWidth" type="Int">
+            <default>0</default>
+            <min>0</min>
+            <max>1024</max>
+        </entry>
+        <entry name="layoutMode" type="Int">
+            <default>0</default>
+            <min>0</min>
+            <max>2</max>
+        </entry>
+        <entry name="uploadFirst" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="unitMode" type="Int">
+            <default>0</default>
+            <min>0</min>
+            <max>9</max>
+        </entry>
+        <entry name="showPerSecond" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="perSecondStyle" type="Int">
+            <default>0</default>
+            <min>0</min>
+            <max>4</max>
+        </entry>
+        <entry name="updateInterval" type="Int">
+            <default>1</default>
+            <min>1</min>
+            <max>60</max>
+        </entry>
+    </group>
+</kcfg>

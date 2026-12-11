@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "io.github.trafficmonitor",
+        "Name": "Traffic Monitor",
+        "Description": "Live upload and download speeds for the Plasma panel",
+        "Icon": "network-workgroup",
+        "Category": "System Information",
+        "License": "MIT",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

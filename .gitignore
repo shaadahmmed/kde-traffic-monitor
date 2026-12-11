@@ -1,0 +1,14 @@
+# Local workspace settings and credentials
+/.agents/
+/.aws/
+/.codex/
+/.env
+/.env.local
+/.vscode/
+/.idea/
+*.qmlproject.user*
+
+# Packaged widgets and crash dumps
+*.plasmoid
+/core
+/core.[0-9]*
