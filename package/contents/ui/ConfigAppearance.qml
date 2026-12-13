@@ -22,7 +22,7 @@ KCM.SimpleKCM {
     property alias cfg_showUploadIcon: showUploadCharacter.checked
     property alias cfg_iconSpacing: iconSpacing.value
     property alias cfg_readingSpacing: readingSpacing.value
-    property alias cfg_rateTextWidth: rateTextWidth.configuredValue
+    property int cfg_rateTextWidth: 0
     property alias cfg_layoutMode: layoutMode.currentIndex
     property bool cfg_uploadFirst
     property alias cfg_unitMode: unitMode.currentIndex
@@ -45,8 +45,182 @@ KCM.SimpleKCM {
         }
     }
 
+    headerPaddingEnabled: true
+    header: Controls.GroupBox {
+        title: i18n("Preview")
+        implicitHeight: Kirigami.Units.gridUnit * 5
+
+        contentItem: TrafficReadout {
+            id: preview
+
+            verticalPanel: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+            downloadText: rateFormat.format(2516582)
+            uploadText: rateFormat.format(184320)
+            rateFormat: RateFormat {
+                unitMode: page.cfg_unitMode
+                showPerSecond: page.cfg_showPerSecond
+                perSecondStyle: page.cfg_perSecondStyle
+            }
+            characterSet: page.cfg_characterSet
+            downloadCharacter: page.cfg_downloadCharacter
+            uploadCharacter: page.cfg_uploadCharacter
+            showDownloadIcon: page.cfg_showDownloadIcon
+            showUploadIcon: page.cfg_showUploadIcon
+            useCustomFont: page.cfg_useCustomFont
+            customFont: page.cfg_customFont
+            fontSize: page.cfg_fontSize
+            iconSpacing: page.cfg_iconSpacing
+            readingSpacing: page.cfg_readingSpacing
+            rateTextWidth: page.cfg_rateTextWidth
+            layoutMode: page.cfg_layoutMode
+            uploadFirst: page.cfg_uploadFirst
+        }
+    }
+
     Kirigami.FormLayout {
         Layout.fillWidth: true
+
+        Kirigami.Separator {
+            Kirigami.FormData.label: i18n("Panel layout")
+            Kirigami.FormData.isSection: true
+        }
+
+        Controls.ComboBox {
+            id: layoutMode
+
+            Kirigami.FormData.label: i18n("Layout:")
+            implicitContentWidthPolicy: Controls.ComboBox.WidestText
+            model: [i18n("Automatic"), i18n("Horizontal"), i18n("Vertical")]
+        }
+
+        Controls.ComboBox {
+            Kirigami.FormData.label: i18n("Reading order:")
+            implicitContentWidthPolicy: Controls.ComboBox.WidestText
+            model: [i18n("Download first"), i18n("Upload first")]
+            currentIndex: page.cfg_uploadFirst ? 1 : 0
+            onActivated: index => page.cfg_uploadFirst = index === 1
+        }
+
+        Controls.ComboBox {
+            Kirigami.FormData.label: i18n("Speed text width:")
+            implicitContentWidthPolicy: Controls.ComboBox.WidestText
+            textRole: "label"
+            valueRole: "value"
+            model: [
+                { label: i18n("Automatic (steady)"), value: 0 },
+                { label: i18n("Dynamic (fit text)"), value: -1 },
+                { label: i18n("Fixed width"), value: 1 },
+            ]
+            currentValue: Math.sign(page.cfg_rateTextWidth)
+            onActivated: page.cfg_rateTextWidth = currentValue > 0 ? fixedWidth.value : currentValue
+        }
+
+        Controls.SpinBox {
+            id: fixedWidth
+
+            Kirigami.FormData.label: i18n("Fixed width (px):")
+            visible: page.cfg_rateTextWidth > 0
+            from: 1
+            to: 1024
+            editable: true
+            value: page.cfg_rateTextWidth > 0 ? page.cfg_rateTextWidth : Math.min(preview.automaticRateWidth, to)
+            onValueModified: page.cfg_rateTextWidth = value
+        }
+
+        Controls.SpinBox {
+            id: readingSpacing
+
+            Kirigami.FormData.label: i18n("Reading spacing (px):")
+            from: 0
+            to: 64
+            editable: true
+        }
+
+        Kirigami.Separator {
+            Kirigami.FormData.label: i18n("Speed format")
+            Kirigami.FormData.isSection: true
+        }
+
+        Controls.ComboBox {
+            id: unitMode
+
+            Kirigami.FormData.label: i18n("Speed units:")
+            implicitContentWidthPolicy: Controls.ComboBox.WidestText
+            model: preview.rateFormat.unitChoices
+        }
+
+        Controls.CheckBox {
+            id: showPerSecond
+
+            text: i18n("Show per second")
+        }
+
+        Controls.ComboBox {
+            id: perSecondStyle
+
+            Kirigami.FormData.label: i18n("Per-second style:")
+            implicitContentWidthPolicy: Controls.ComboBox.WidestText
+            model: preview.rateFormat.perSecondSuffixes.map(suffix => suffix.trim())
+            enabled: page.cfg_showPerSecond
+        }
+
+        Kirigami.Separator {
+            Kirigami.FormData.label: i18n("Direction characters")
+            Kirigami.FormData.isSection: true
+        }
+
+        Controls.CheckBox {
+            id: showDownloadCharacter
+
+            text: i18n("Show download character")
+        }
+
+        Controls.CheckBox {
+            id: showUploadCharacter
+
+            text: i18n("Show upload character")
+        }
+
+        Controls.ComboBox {
+            id: characterSet
+
+            Kirigami.FormData.label: i18n("Characters (download / upload):")
+            implicitContentWidthPolicy: Controls.ComboBox.WidestText
+            model: preview.characterSets.map(pair => i18nc("Download and upload character pair", "%1 / %2", pair[0], pair[1]))
+                .concat(i18n("Custom"))
+            enabled: page.cfg_showDownloadIcon || page.cfg_showUploadIcon
+        }
+
+        Controls.TextField {
+            id: downloadCharacter
+
+            Kirigami.FormData.label: i18n("Download character:")
+            visible: page.cfg_characterSet === preview.characterSets.length
+            enabled: page.cfg_showDownloadIcon
+        }
+
+        Controls.TextField {
+            id: uploadCharacter
+
+            Kirigami.FormData.label: i18n("Upload character:")
+            visible: page.cfg_characterSet === preview.characterSets.length
+            enabled: page.cfg_showUploadIcon
+        }
+
+        Controls.SpinBox {
+            id: iconSpacing
+
+            Kirigami.FormData.label: i18n("Character spacing (px):")
+            enabled: page.cfg_showDownloadIcon || page.cfg_showUploadIcon
+            from: 0
+            to: 64
+            editable: true
+        }
+
+        Kirigami.Separator {
+            Kirigami.FormData.label: i18n("Typography")
+            Kirigami.FormData.isSection: true
+        }
 
         RowLayout {
             Kirigami.FormData.label: i18n("Font:")
@@ -65,7 +239,7 @@ KCM.SimpleKCM {
             }
 
             Controls.Button {
-                text: i18n("Reset font")
+                text: i18n("Use system font")
                 enabled: page.cfg_useCustomFont
                 onClicked: page.cfg_useCustomFont = false
             }
@@ -79,136 +253,18 @@ KCM.SimpleKCM {
             automaticValue: preview.automaticFontSize
         }
 
-        Controls.ComboBox {
-            id: characterSet
-
-            Kirigami.FormData.label: i18n("Characters (download / upload):")
-            model: preview.characterSets.map(pair => i18nc("Download and upload character pair", "%1 / %2", pair[0], pair[1]))
-                .concat(i18n("Custom"))
-        }
-
-        Controls.TextField {
-            id: downloadCharacter
-
-            Kirigami.FormData.label: i18n("Download character:")
-            visible: page.cfg_characterSet === preview.characterSets.length
-        }
-
-        Controls.TextField {
-            id: uploadCharacter
-
-            Kirigami.FormData.label: i18n("Upload character:")
-            visible: page.cfg_characterSet === preview.characterSets.length
-        }
-
-        Controls.CheckBox {
-            id: showDownloadCharacter
-            text: i18n("Show download character")
-        }
-
-        Controls.CheckBox {
-            id: showUploadCharacter
-            text: i18n("Show upload character")
-        }
-
-        Controls.SpinBox {
-            id: iconSpacing
-
-            Kirigami.FormData.label: i18n("Character spacing (px):")
-            from: 0
-            to: 64
-            editable: true
-        }
-
-        Controls.SpinBox {
-            id: readingSpacing
-
-            Kirigami.FormData.label: i18n("Reading spacing (px):")
-            from: 0
-            to: 64
-            editable: true
-        }
-
-        DefaultSpinBox {
-            id: rateTextWidth
-
-            Kirigami.FormData.label: i18n("Speed text width (px):")
-            maximum: 1024
-            automaticValue: preview.automaticRateWidth
-        }
-
-        Controls.ComboBox {
-            id: unitMode
-
-            Kirigami.FormData.label: i18n("Speed units:")
-            model: preview.rateFormat.unitChoices
-        }
-
-        Controls.CheckBox {
-            id: showPerSecond
-            text: i18n("Show per second")
-        }
-
-        Controls.ComboBox {
-            id: perSecondStyle
-
-            Kirigami.FormData.label: i18n("Per-second style:")
-            model: preview.rateFormat.perSecondSuffixes.map(suffix => suffix.trim())
-            enabled: page.cfg_showPerSecond
-        }
-
-        Controls.ComboBox {
-            id: layoutMode
-
-            Kirigami.FormData.label: i18n("Layout:")
-            model: [i18n("Automatic"), i18n("Horizontal"), i18n("Vertical")]
-        }
-
-        Controls.ComboBox {
-            Kirigami.FormData.label: i18n("Reading order:")
-            model: [i18n("Download first"), i18n("Upload first")]
-            currentIndex: page.cfg_uploadFirst ? 1 : 0
-            onActivated: index => page.cfg_uploadFirst = index === 1
+        Kirigami.Separator {
+            Kirigami.FormData.label: i18n("Updates")
+            Kirigami.FormData.isSection: true
         }
 
         Controls.SpinBox {
             id: updateInterval
 
-            Kirigami.FormData.label: i18n("Update interval (seconds):")
+            Kirigami.FormData.label: i18n("Refresh interval (seconds):")
             from: 1
             to: 60
             editable: true
-        }
-
-        Controls.Frame {
-            Kirigami.FormData.label: i18n("Preview:")
-            Layout.fillWidth: true
-
-            contentItem: TrafficReadout {
-                id: preview
-
-                verticalPanel: Plasmoid.formFactor === PlasmaCore.Types.Vertical
-                downloadText: rateFormat.format(2516582)
-                uploadText: rateFormat.format(184320)
-                rateFormat: RateFormat {
-                    unitMode: page.cfg_unitMode
-                    showPerSecond: page.cfg_showPerSecond
-                    perSecondStyle: page.cfg_perSecondStyle
-                }
-                characterSet: page.cfg_characterSet
-                downloadCharacter: page.cfg_downloadCharacter
-                uploadCharacter: page.cfg_uploadCharacter
-                showDownloadIcon: page.cfg_showDownloadIcon
-                showUploadIcon: page.cfg_showUploadIcon
-                useCustomFont: page.cfg_useCustomFont
-                customFont: page.cfg_customFont
-                fontSize: page.cfg_fontSize
-                iconSpacing: page.cfg_iconSpacing
-                readingSpacing: page.cfg_readingSpacing
-                rateTextWidth: page.cfg_rateTextWidth
-                layoutMode: page.cfg_layoutMode
-                uploadFirst: page.cfg_uploadFirst
-            }
         }
     }
 

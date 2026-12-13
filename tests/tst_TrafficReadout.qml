@@ -84,6 +84,35 @@ TestCase {
         tryCompare(readout, "implicitWidth", automaticWidth * 2);
     }
 
+    function test_dynamicRateTextWidth_data() {
+        return [
+            { tag: "horizontal panel", verticalPanel: false },
+            { tag: "vertical panel", verticalPanel: true },
+        ];
+    }
+
+    function test_dynamicRateTextWidth(data) {
+        const readout = createTemporaryObject(readoutComponent, testCase, {
+            verticalPanel: data.verticalPanel,
+            showDownloadIcon: false,
+            showUploadIcon: false,
+            rateTextWidth: -1,
+        });
+        const upload = findChild(readout, "uploadReading");
+        tryVerify(() => upload.implicitWidth > 0 && readout.implicitWidth > 0);
+        const shortWidth = readout.implicitWidth;
+        const uploadWidth = upload.implicitWidth;
+
+        readout.downloadText = "999.9 MiB/s";
+        tryVerify(() => readout.implicitWidth > shortWidth);
+        compare(upload.implicitWidth, uploadWidth);
+
+        readout.downloadText = readout.rateFormat.unavailableText;
+        tryVerify(() => readout.implicitWidth <= shortWidth);
+        readout.downloadText = "0 B/s";
+        tryCompare(readout, "implicitWidth", shortWidth);
+    }
+
     function test_characterPresetsAndCustom() {
         const readout = createTemporaryObject(readoutComponent, testCase);
         const download = findChild(findChild(readout, "downloadReading"), "directionCharacter");

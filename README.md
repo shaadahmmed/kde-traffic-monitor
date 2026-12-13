@@ -4,7 +4,7 @@
 
 Traffic Monitor is a KDE Plasma 6 panel widget that shows live download and upload speeds. It reads Plasma's system monitor sensors for aggregate network activity.
 
-- Fits horizontal and vertical panels and keeps the readout width steady as speeds change.
+- Fits horizontal and vertical panels with automatic, dynamic, or fixed-pixel speed text widths. The default keeps the width steady as speeds change.
 - Supports automatic or fixed byte and bit units, custom direction characters, and configurable fonts and spacing.
 - Lets you choose the reading order and refresh interval, with a live preview in the appearance settings.
 

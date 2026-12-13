@@ -46,7 +46,6 @@ Item {
     readonly property int automaticFontSize: Math.max(1, Math.round(fontMetrics.systemFont.pointSize > 0
         ? fontMetrics.systemFont.pointSize : fontMetrics.systemFont.pixelSize * 72 / (Screen.logicalPixelDensity * 25.4)))
 
-    // Reserve a fixed text width so network activity cannot resize the panel item.
     readonly property int automaticRateWidth: Math.ceil(rateFormat.maximumLength(displayFont, fontMetrics)) + 2
     readonly property int rateWidth: rateTextWidth > 0 ? rateTextWidth : automaticRateWidth
 
@@ -115,7 +114,8 @@ Item {
                 }
 
                 PlasmaComponents.Label {
-                    Layout.preferredWidth: root.rateWidth
+                    // Let the layout use the label's implicit width in dynamic mode.
+                    Layout.preferredWidth: root.rateTextWidth < 0 ? -1 : root.rateWidth
                     text: reading.rate
                     font: root.displayFont
                     textFormat: Text.PlainText

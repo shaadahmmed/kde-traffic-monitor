@@ -41,7 +41,8 @@
         </entry>
         <entry name="rateTextWidth" type="Int">
             <default>0</default>
-            <min>0</min>
+            <!-- Dynamic uses -1, automatic uses 0, and positive values are pixels. -->
+            <min>-1</min>
             <max>1024</max>
         </entry>
         <entry name="layoutMode" type="Int">
